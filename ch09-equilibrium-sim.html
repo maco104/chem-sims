@@ -6,7 +6,7 @@
 <title>Equilibrium Snowball Fight</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style id="simkit-css">
-/* simkit.css 82414af1ae: copied in by simkit/build.py. Edit chem1050/worksheets/simkit/simkit.css, not this copy. */
+/* simkit.css 053028143a: copied in by simkit/build.py. Edit chem1050/worksheets/simkit/simkit.css, not this copy. */
 /* simkit.css: shared look and controls for the CHEM 1050 browser simulations.
    Source of truth: chem1050/worksheets/simkit/simkit.css. Pages carry a copy inside <style id="simkit-css">,
    written there by simkit/build.py, so every page stays one self-contained file. Edit this file, then rebuild.
@@ -25,6 +25,8 @@
   /* particles drawn on a canvas */
   --ball:#ffffff; --ballEdge:#55687b; --shadow:rgba(27,39,51,.2);
   /* feedback: right, partly right, wrong (text color and a pale background) */
+  /* attention: a highlight that must stand out in both themes (text on it stays dark) */
+  --hi:#d99a00;
   --ok:#1d6b40; --okTint:#e2f1e7; --warn:#8a5300; --warnTint:#fbefd9; --bad:#a8231c; --badTint:#fbe4e2;
   --font:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 }
@@ -32,12 +34,14 @@
   --page:#10171f; --raised:#18212c; --ink:#e6edf3; --muted:#9aa8b6; --rule:#2e3b4a;
   --react:#74aeea; --prod:#f0906a; --reactTint:#172a42; --prodTint:#38221a;
   --ball:#f4f7fa; --ballEdge:#c3d0dc; --shadow:rgba(0,0,0,.5);
+  --hi:#ffd166;
   --ok:#6cc995; --okTint:#13291c; --warn:#e3a94d; --warnTint:#2c2210; --bad:#f28b82; --badTint:#33191a;
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --page:#10171f; --raised:#18212c; --ink:#e6edf3; --muted:#9aa8b6; --rule:#2e3b4a;
   --react:#74aeea; --prod:#f0906a; --reactTint:#172a42; --prodTint:#38221a;
   --ball:#f4f7fa; --ballEdge:#c3d0dc; --shadow:rgba(0,0,0,.5);
+  --hi:#ffd166;
   --ok:#6cc995; --okTint:#13291c; --warn:#e3a94d; --warnTint:#2c2210; --bad:#f28b82; --badTint:#33191a;
   color-scheme:dark}
 

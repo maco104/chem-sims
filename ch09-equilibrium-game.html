@@ -22,95 +22,214 @@
   Level 4 In the body                 pneumonia, panic attack, opioid overdose, kidney failure, ketoacidosis
   End: scouting report, calls right by skill, plus one line to review for each missed call.
 -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500&display=swap">
-<style>
-:root{
-  --bg:#eaf0f5; --surface:#ffffff; --ink:#15202b; --muted:#566473; --line:#c9d4de;
-  --react:#2c69aa; --prod:#bf4f2a;
-  --fieldR:#e1ebf5; --fieldP:#f7e8e1; --ball:#ffffff; --ballEdge:#8fa0b1; --shadow:rgba(30,45,60,.18);
-  --hi:#d99a00;
-  --ok:#1d6b40; --okbg:#e3f2e9; --part:#8a5300; --partbg:#fbf0dc; --bad:#a8231c; --badbg:#fbe5e3;
-  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
-  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
-}
-@media (prefers-color-scheme:dark){:root{
-  --bg:#0d131a; --surface:#151d27; --ink:#e4ebf2; --muted:#93a1b0; --line:#2a3645;
-  --react:#6ea9e6; --prod:#ec8a63;
-  --fieldR:#162539; --fieldP:#2d1d18; --ball:#f2f6fa; --ballEdge:#b9c7d4; --shadow:rgba(0,0,0,.45);
-  --hi:#ffd166;
-  --ok:#5fc48a; --okbg:#12291c; --part:#e0a64a; --partbg:#2c2210; --bad:#f08a80; --badbg:#321715; color-scheme:dark}}
+<style id="simkit-css">
+/* simkit.css 053028143a: copied in by simkit/build.py. Edit chem1050/worksheets/simkit/simkit.css, not this copy. */
+/* simkit.css: shared look and controls for the CHEM 1050 browser simulations.
+   Source of truth: chem1050/worksheets/simkit/simkit.css. Pages carry a copy inside <style id="simkit-css">,
+   written there by simkit/build.py, so every page stays one self-contained file. Edit this file, then rebuild.
 
+   Rules every page keeps (see README.md):
+   - One typeface, sentence case, no all-caps labels, no monospace numerals.
+   - Nothing that appears during use may move the page: give it reserved space and toggle .gone.
+   - No fixed-position toasts (pages may sit inside a D2L frame).
+   - Colors only from the tokens below, so light and dark both work. */
+
+/* ---------- tokens ---------- */
+:root{
+  --page:#f6f8fa; --raised:#ffffff; --ink:#1b2733; --muted:#52606e; --rule:#c3ced8;
+  /* the two sides of a reaction, and their pale tints for areas */
+  --react:#1f5fa8; --prod:#b4461d; --reactTint:#d6e4f2; --prodTint:#f4ddd0;
+  /* particles drawn on a canvas */
+  --ball:#ffffff; --ballEdge:#55687b; --shadow:rgba(27,39,51,.2);
+  /* feedback: right, partly right, wrong (text color and a pale background) */
+  /* attention: a highlight that must stand out in both themes (text on it stays dark) */
+  --hi:#d99a00;
+  --ok:#1d6b40; --okTint:#e2f1e7; --warn:#8a5300; --warnTint:#fbefd9; --bad:#a8231c; --badTint:#fbe4e2;
+  --font:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --page:#10171f; --raised:#18212c; --ink:#e6edf3; --muted:#9aa8b6; --rule:#2e3b4a;
+  --react:#74aeea; --prod:#f0906a; --reactTint:#172a42; --prodTint:#38221a;
+  --ball:#f4f7fa; --ballEdge:#c3d0dc; --shadow:rgba(0,0,0,.5);
+  --hi:#ffd166;
+  --ok:#6cc995; --okTint:#13291c; --warn:#e3a94d; --warnTint:#2c2210; --bad:#f28b82; --badTint:#33191a;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --page:#10171f; --raised:#18212c; --ink:#e6edf3; --muted:#9aa8b6; --rule:#2e3b4a;
+  --react:#74aeea; --prod:#f0906a; --reactTint:#172a42; --prodTint:#38221a;
+  --ball:#f4f7fa; --ballEdge:#c3d0dc; --shadow:rgba(0,0,0,.5);
+  --hi:#ffd166;
+  --ok:#6cc995; --okTint:#13291c; --warn:#e3a94d; --warnTint:#2c2210; --bad:#f28b82; --badTint:#33191a;
+  color-scheme:dark}
+
+/* ---------- base ---------- */
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
 [hidden]{display:none!important}
-.wrap{max-width:1000px;margin:0 auto;padding-block:18px 56px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
-h1{font-family:var(--display);font-weight:700;font-size:clamp(32px,6vw,48px);line-height:1;margin:0;letter-spacing:.01em;text-transform:uppercase}
-h2{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.03em;font-size:24px;line-height:1.1;margin:0}
-h3{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:18px;margin:0}
-header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;justify-content:space-between}
-header p{margin:6px 0 0;color:var(--muted);max-width:60ch}
-.lbl{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:14px;color:var(--muted)}
+html{scrollbar-gutter:stable}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.45}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:16px;
+  padding:16px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+/* kept in the layout but invisible and unfocusable, so showing it moves nothing */
+.gone{visibility:hidden}
+
+/* ---------- type ---------- */
+h1{font-size:clamp(24px,3.2vw,32px);line-height:1.1;font-weight:700;letter-spacing:-.01em;margin:0}
+h2{font-size:18px;font-weight:700;margin:0 0 6px}
+.intro{margin:4px 0 0;color:var(--muted);max-width:68ch}
+.note{font-size:14px;color:var(--muted);margin:0}
+.grouplabel{font-weight:700}
+.r-text{color:var(--react)} .p-text{color:var(--prod)}
+
+/* ---------- buttons ---------- */
+button{font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:var(--raised);
+  border:1px solid var(--rule);border-radius:6px;padding:0 14px;min-height:44px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{
+  outline:3px solid var(--react);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary,button[aria-pressed="true"]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+button.quiet{background:none;border-color:transparent;font-weight:400;text-decoration:underline;padding:0 6px}
+button.mini{min-height:24px;font-size:14px;padding:0 4px}
+/* a row of choices where one is selected (aria-pressed), e.g. match presets */
+.choices{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+/* joined buttons, e.g. speed 1x 2x 4x */
+.seg{display:inline-flex}
+.seg button{position:relative;border-radius:0;min-width:48px;padding:0 10px}
+.seg button+button{margin-left:-1px}
+.seg button:first-child{border-radius:6px 0 0 6px}
+.seg button:last-child{border-radius:0 6px 6px 0}
+.seg button[aria-pressed="true"]{z-index:1}
+/* a reaction-side button: colored edge on the side it acts on */
+button.r-edge{box-shadow:inset 5px 0 0 var(--react);padding-left:18px}
+button.p-edge{box-shadow:inset -5px 0 0 var(--prod);padding-right:18px}
+
+/* ---------- form controls ---------- */
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0;font-weight:700}
+.row{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}
+.lab{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.numbox{width:4.6em;font:inherit;font-variant-numeric:tabular-nums;text-align:right;padding:6px;
+  border:1px solid var(--rule);border-radius:6px;background:var(--raised);color:var(--ink)}
+input[type=range]{width:100%;min-height:28px;accent-color:var(--ink)}
+select{font:inherit;min-height:40px;padding:8px;border:1px solid var(--rule);border-radius:6px;
+  background:var(--raised);color:var(--ink)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.check input{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--ink)}
+
+/* ---------- page header with an options button and its reserved status line ---------- */
+header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 24px}
+.hdrside{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.hdrnote{margin:0;font-size:14px;color:var(--ink);text-align:right;min-height:24px}
+button.disclose::after{content:"";display:inline-block;vertical-align:middle;margin-left:8px;
+  border:5px solid transparent;border-bottom-width:0;border-top-color:currentColor}
+button.disclose[aria-expanded="true"]::after{transform:rotate(180deg)}
+/* the options panel it opens: plain show/hide, pushes the page down */
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px 32px;
+  padding:14px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.options legend{margin-bottom:6px}
+.options .foot{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+
+/* ---------- a one-line feedback slot: hint by default, a result (often with Undo) after an action ---------- */
+.slot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;min-height:44px;
+  font-size:14px;color:var(--muted)}
+.slot.on{color:var(--ink)}
+.slot button{flex:none}
+
+/* ---------- two-sided scoreboard pieces ---------- */
+.score{display:flex;flex-direction:column;padding:8px 0 10px;border-top:5px solid var(--ink);min-width:0}
+.score.r{border-top-color:var(--react)}
+.score.p{border-top-color:var(--prod);align-items:flex-end;text-align:right}
+.side{font-weight:700}
+.count{font-size:clamp(44px,6vw,68px);font-weight:800;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.score.r .count{color:var(--react)}
+.score.p .count{color:var(--prod)}
+.rate{font-size:18px;margin-top:4px;font-variant-numeric:tabular-nums}
+
+/* ---------- records: a fixed-height table that fills without moving what is below it ---------- */
+.tablewrap{height:284px;overflow:auto;scrollbar-gutter:stable;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--page);text-align:right;font-size:14px;font-weight:700;
+  padding:7px 8px;box-shadow:inset 0 -1px 0 var(--rule)}
+td{text-align:right;padding:5px 8px;border-top:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left}
+td.r{color:var(--react);font-weight:700}
+td.p{color:var(--prod);font-weight:700}
+tr.change td{font-style:italic}
+tr.change td:first-child{font-size:14px}
+.kbig{font-size:44px;font-weight:800;line-height:1;margin:0 0 4px;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 4px;font-size:14px}
+.legend svg{vertical-align:middle;margin-right:4px}
+.chart{display:block;width:100%;height:230px}
+
+/* ---------- feedback states, for pages that check answers ---------- */
+.is-ok{color:var(--ok)} .is-warn{color:var(--warn)} .is-bad{color:var(--bad)}
+.box-ok{background:var(--okTint);border-left:4px solid var(--ok)}
+.box-warn{background:var(--warnTint);border-left:4px solid var(--warn)}
+.box-bad{background:var(--badTint);border-left:4px solid var(--bad)}
+
+/* ---------- phones ---------- */
+@media (max-width:700px){
+  .hdrside{align-items:flex-start}
+  .hdrnote{text-align:left}
+  button.mini{padding-left:0}
+  .count{font-size:40px}
+  .rate{font-size:16px;margin-top:0}
+}
+</style>
+<style>
+/* Page styles for Call the Shift only; shared styles come from simkit (the block above).
+   One reading column. Sections are separated by rules, not boxed; the call being made is marked by a heavy rule. */
+.wrap{max-width:1000px}
+p{margin:0}
+h3{font-size:16px;font-weight:700;margin:0}
+.lbl{font-size:14px;font-weight:700;color:var(--muted)}
 b.r,.r-t{color:var(--react)} b.p,.p-t{color:var(--prod)}
 sub{font-size:.72em;line-height:0}
+button.primary{min-width:120px}
+.panel{display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:14px;border-top:1px solid var(--rule)}
 
-/* level track: where the player is in the learning arc */
-.track{display:flex;gap:6px;list-style:none;margin:0;padding:0}
-.track li{display:flex;align-items:center;gap:6px;font-family:var(--display);font-weight:600;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;background:var(--surface)}
-.track .pip{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;border:2px solid var(--line);color:var(--muted)}
-.track li[data-state="now"]{color:var(--ink);border-color:var(--ink)}
-.track li[data-state="now"] .pip{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+/* level track: where the player is in the four levels */
+.track{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;margin:0;padding:0}
+.track li{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+.track .pip{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;
+  border:2px solid var(--rule);color:var(--muted);font-variant-numeric:tabular-nums}
+.track li[data-state="now"]{color:var(--ink);font-weight:700}
+.track li[data-state="now"] .pip{background:var(--ink);border-color:var(--ink);color:var(--page)}
 .track li[data-state="done"] .pip{border-color:var(--ink);color:var(--ink)}
-@media (max-width:640px){.track .nm{display:none}.track li{padding:3px}}
-
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.note{font-size:15px;color:var(--muted);margin:0}
-p{margin:0}
+@media (max-width:640px){.track .nm{display:none}}
 
 /* intro */
 .key{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:6px 18px;margin:0;padding:0;list-style:none}
-.key li{display:block}
-.key .eq{font-family:var(--mono);color:var(--muted)}
+.key .eq{color:var(--muted)}
 .how{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
 .startrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 
-/* scene card */
+/* scene */
 .scene .tag{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .scene .body{display:flex;flex-direction:column;gap:6px}
-.eqn{font-family:var(--mono);font-size:15px;background:var(--bg);border-radius:8px;padding:8px 10px}
+.eqn{font-size:17px;background:var(--raised);border:1px solid var(--rule);border-radius:6px;padding:8px 12px;width:fit-content;max-width:100%}
 .eqn span{white-space:nowrap}
-.chart-card{border-left:5px solid var(--prod);background:var(--bg);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
-.chart-card .who{font-family:var(--display);font-weight:700;font-size:20px;text-transform:uppercase;letter-spacing:.03em}
+.chart-card{border-left:5px solid var(--prod);background:var(--raised);border-radius:4px;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
+.chart-card .who{font-weight:800;font-size:20px}
 
-/* scoreboard and field (from the simulation) */
-.board{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
-.score,.clock{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
-.score.r{border-top:4px solid var(--react)} .score.p{border-top:4px solid var(--prod);text-align:right;align-items:flex-end}
-.num{font-family:var(--display);font-weight:700;font-size:clamp(38px,8vw,58px);line-height:1;font-variant-numeric:tabular-nums}
-.score.r .num{color:var(--react)} .score.p .num{color:var(--prod)}
-.rate{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-.clock{align-items:center;justify-content:center;text-align:center;width:120px}
-.clock .t{font-family:var(--display);font-weight:700;font-size:clamp(30px,6vw,40px);line-height:1;font-variant-numeric:tabular-nums}
-.clock .status{font-size:13px;color:var(--muted)}
+/* scoreboard and field: the same pieces as the simulation */
+.board{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0 12px;align-items:stretch}
+.clock{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;width:140px;padding:8px 0 10px}
+.clock .t{font-size:clamp(30px,5vw,40px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.clock .status{font-size:14px;color:var(--muted)}
 .fieldwrap{position:relative}
-#field{width:100%;aspect-ratio:900/380;display:block;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
-.banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transition:left .2s,top .2s;background:var(--ink);color:var(--bg);font-family:var(--display);font-weight:700;font-size:clamp(20px,4vw,30px);text-transform:uppercase;letter-spacing:.03em;padding:8px 16px;border-radius:8px;text-align:center;width:max-content;max-width:46%;box-shadow:0 6px 20px var(--shadow);animation:pop .25s ease-out}
+#field{width:100%;aspect-ratio:900/380;display:block;border-radius:4px}
+.banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transition:left .2s,top .2s;background:var(--ink);color:var(--page);
+  font-weight:800;font-size:clamp(18px,3.4vw,26px);padding:8px 16px;border-radius:6px;text-align:center;width:max-content;max-width:46%;
+  box-shadow:0 6px 20px var(--shadow);animation:pop .25s ease-out}
 @keyframes pop{from{transform:translate(-50%,-50%) scale(.85);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
-.runbar{display:flex;gap:10px;align-items:center;min-height:36px}
+.banner.add{background:var(--hi);color:#1b2733}   /* dark text: the yellow is light in both themes */
+.banner.rem{background:var(--bad);color:var(--page)}
+.runbar{display:flex;gap:10px;align-items:center;min-height:44px}
 .runbar .status{color:var(--muted);font-size:15px;flex:1}
 @media (max-width:600px){#field{aspect-ratio:380/440}}
-@media (max-width:480px){.board{gap:6px}.clock{width:84px;padding:6px}.score{padding:6px 10px}.rate{font-size:12px}}
-
-/* buttons */
-button{font-family:var(--body);font-size:15px;font-weight:700;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer}
-button:hover:not(:disabled){border-color:var(--muted)}
-button:focus-visible{outline:3px solid var(--react);outline-offset:2px}
-button:disabled{cursor:default}
-button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:120px}
-button.primary:disabled{opacity:.4}
-button.ghost{font-weight:400;font-size:14px}
+@media (max-width:480px){.board{gap:0 6px}.clock{width:84px}}
 
 /* the call: options are raised and tappable until locked; locked options go flat */
 .call{border-top:4px solid var(--ink)}
@@ -120,102 +239,91 @@ button.ghost{font-weight:400;font-size:14px}
 .frac>span{padding:2px .4em}
 .frac>span:first-child{border-bottom:2px solid var(--ink)}
 .formula.small .frac>span:first-child{border-bottom-width:1px}
-.ctx{background:var(--bg);border-radius:8px;padding:10px 14px;font-size:16px;line-height:1.5}
+.ctx{background:var(--raised);border:1px solid var(--rule);border-radius:6px;padding:10px 14px;font-size:16px;line-height:1.5}
 .ctx .lbl{display:block;margin-bottom:2px}
 .call .prompt{font-size:17px;font-weight:700}
 .qrow{display:flex;flex-direction:column;gap:6px}
-.qrow+.qrow{border-top:1px dashed var(--line);padding-top:10px}
+.qrow+.qrow{border-top:1px dashed var(--rule);padding-top:10px}
 .numlab{font-weight:700}
-.rowlab{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:16px}
+.rowlab{font-weight:700;font-size:16px}
 .opts{display:flex;flex-direction:column;gap:6px}
 .opts.inline{flex-direction:row;flex-wrap:wrap}
-.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;font-weight:400;border:1px solid var(--line);border-bottom-width:3px;padding:10px 12px;min-height:46px;line-height:1.35;position:relative}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;font-weight:400;border:1px solid var(--rule);border-bottom-width:3px;
+  padding:10px 12px;min-height:46px;line-height:1.35;position:relative}
 .opts.inline .opt{flex:1 1 140px}
 .opt .mark{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);margin-top:1px;display:grid;place-items:center;font-size:13px;font-weight:700;line-height:1}
-.opt[aria-checked="true"]{border-color:var(--ink);background:var(--bg)}
-.opt[aria-checked="true"] .mark{border-color:var(--ink);background:var(--ink);box-shadow:inset 0 0 0 3px var(--surface)}
+.opt[aria-checked="true"]{border-color:var(--ink);background:var(--page)}
+.opt[aria-checked="true"] .mark{border-color:var(--ink);background:var(--ink);box-shadow:inset 0 0 0 3px var(--raised)}
 .opts.locked .opt{border-bottom-width:1px;padding-bottom:12px}
 .opts.locked .opt:not([aria-checked="true"]):not(.is-correct){opacity:.55}
-.opt.pick-ok{border-color:var(--ok);background:var(--okbg)}
-.opt.pick-ok .mark{border-color:var(--ok);background:var(--ok);box-shadow:none;color:var(--surface)}
+.opt.pick-ok{border-color:var(--ok);background:var(--okTint)}
+.opt.pick-ok .mark{border-color:var(--ok);background:var(--ok);box-shadow:none;color:var(--raised)}
 .opt.pick-ok .mark::before{content:"✓"}
-.opt.pick-bad{border-color:var(--bad);background:var(--badbg)}
-.opt.pick-bad .mark{border-color:var(--bad);background:var(--bad);box-shadow:none;color:var(--surface)}
+.opt.pick-bad{border-color:var(--bad);background:var(--badTint)}
+.opt.pick-bad .mark{border-color:var(--bad);background:var(--bad);box-shadow:none;color:var(--raised)}
 .opt.pick-bad .mark::before{content:"✕"}
 .opt.is-correct:not(.pick-ok){border:2px dashed var(--ok)}
-.opt.is-correct:not(.pick-ok)::after{content:"Correct answer";font-family:var(--display);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:12px;color:var(--ok);margin-left:auto;align-self:center;padding-left:8px;white-space:nowrap}
+.opt.is-correct:not(.pick-ok)::after{content:"Correct answer";font-weight:700;font-size:13px;color:var(--ok);margin-left:auto;align-self:center;padding-left:8px;white-space:nowrap}
 .rownote{font-size:16px;margin:0;padding-left:30px}
-.rownote.ok{color:var(--ok)} .rownote.bad{color:var(--bad)}
+.rownote.ok{color:var(--ok)} .rownote.part{color:var(--warn)} .rownote.bad{color:var(--bad)}
 .callfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 
 /* feedback: icon + verdict word + the reason, never color alone */
-.fb{display:flex;gap:12px;border-radius:10px;padding:12px 14px;border:2px solid}
-.fb .ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;color:var(--surface)}
-.fb .verdict{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:14px}
+.fb{display:flex;gap:12px;border-radius:6px;padding:12px 14px;border:2px solid}
+.fb .ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;color:var(--raised)}
+.fb .verdict{font-weight:800;font-size:15px}
 .fb .head{font-weight:700}
 .fb .txt{display:flex;flex-direction:column;gap:4px}
-.fb.ok{border-color:var(--ok);background:var(--okbg)} .fb.ok .ic{background:var(--ok)} .fb.ok .verdict{color:var(--ok)}
-.fb.part{border-color:var(--part);background:var(--partbg)} .fb.part .ic{background:var(--part)} .fb.part .verdict{color:var(--part)}
-.fb.bad{border-color:var(--bad);background:var(--badbg)} .fb.bad .ic{background:var(--bad)} .fb.bad .verdict{color:var(--bad)}
-.lesson{border-left:5px solid var(--ink);background:var(--bg);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.fb.ok{border-color:var(--ok);background:var(--okTint)} .fb.ok .ic{background:var(--ok)} .fb.ok .verdict{color:var(--ok)}
+.fb.part{border-color:var(--warn);background:var(--warnTint)} .fb.part .ic{background:var(--warn)} .fb.part .verdict{color:var(--warn)}
+.fb.bad{border-color:var(--bad);background:var(--badTint)} .fb.bad .ic{background:var(--bad)} .fb.bad .verdict{color:var(--bad)}
+.lesson{border-left:5px solid var(--ink);background:var(--raised);border-radius:4px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 
 /* progress chips in levels 2 and 4 */
 .tray{display:flex;gap:6px;flex-wrap:wrap}
-.chip{font-family:var(--mono);font-size:13px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted)}
+.chip{font-size:13px;font-variant-numeric:tabular-nums;border:1px solid var(--rule);border-radius:999px;padding:2px 9px;color:var(--muted)}
 .chip.now{border-color:var(--ink);color:var(--ink);font-weight:700}
-.chip.ok{border-color:var(--ok);color:var(--ok)} .chip.part{border-color:var(--part);color:var(--part)} .chip.bad{border-color:var(--bad);color:var(--bad)}
+.chip.ok{border-color:var(--ok);color:var(--ok)} .chip.part{border-color:var(--warn);color:var(--warn)} .chip.bad{border-color:var(--bad);color:var(--bad)}
 
-/* graph + K */
-.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+/* graph, round log and K */
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px 24px}
 .charts .wide{grid-column:span 2}
 @media (max-width:640px){.charts .wide{grid-column:auto}}
-.tablewrap{max-height:220px;overflow:auto}
-.logt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
-.logt th{position:sticky;top:0;background:var(--surface);text-align:right;font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--muted);padding:5px 8px;border-bottom:1px solid var(--line)}
-.logt td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:15px}
-.logt th:first-child,.logt td:first-child{text-align:left}
-.logt tr.change td{font-style:italic;background:var(--bg)}
-.logt tr.change td:first-child{font-family:var(--body);font-size:14px}
+.charts .tablewrap{height:240px}
+.logt tr.pre td{color:var(--muted)}
+.legend{color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.chart{height:200px}
+.ktable{font-size:15px}
+.ktable th,.ktable td{padding:4px 6px}
 /* typed numbers */
 .numrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.numin{width:7em;font-family:var(--mono);font-size:18px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);border-bottom-width:3px;background:var(--surface);color:var(--ink);text-align:right}
-.numin:focus-visible{outline:3px solid var(--react);outline-offset:2px}
+.numin{width:7em;font:inherit;font-size:18px;font-variant-numeric:tabular-nums;padding:8px 10px;border-radius:6px;border:1px solid var(--rule);
+  border-bottom-width:3px;background:var(--raised);color:var(--ink);text-align:right}
 .numin:disabled{border-bottom-width:1px;opacity:1}
 .numrow .nmark{font-weight:700;font-size:15px}
-.numrow.ok .numin{border-color:var(--ok);background:var(--okbg)} .numrow.ok .nmark{color:var(--ok)}
-.numrow.part .numin{border-color:var(--part);background:var(--partbg)} .numrow.part .nmark{color:var(--part)}
-.numrow.bad .numin{border-color:var(--bad);background:var(--badbg)} .numrow.bad .nmark{color:var(--bad)}
-.rownote.part{color:var(--part)}
-.data{font-family:var(--mono);font-size:16px;background:var(--bg);border-radius:8px;padding:8px 10px;margin-top:6px;display:grid;grid-template-columns:auto repeat(3,minmax(3em,auto));gap:2px 14px;justify-content:start;font-weight:400}
-.data b{font-family:var(--display);font-weight:600;letter-spacing:.05em;text-transform:uppercase;font-size:13px;color:var(--muted)}
+.numrow.ok .numin{border-color:var(--ok);background:var(--okTint)} .numrow.ok .nmark{color:var(--ok)}
+.numrow.part .numin{border-color:var(--warn);background:var(--warnTint)} .numrow.part .nmark{color:var(--warn)}
+.numrow.bad .numin{border-color:var(--bad);background:var(--badTint)} .numrow.bad .nmark{color:var(--bad)}
+.data{font-size:16px;font-variant-numeric:tabular-nums;background:var(--raised);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;margin-top:6px;
+  display:grid;grid-template-columns:auto repeat(3,minmax(3em,auto));gap:2px 14px;justify-content:start;font-weight:400}
+.data b{font-weight:700;font-size:14px;color:var(--muted)}
 /* pick-the-graph options */
-.opt svg{flex:none;width:132px;height:62px;border-radius:6px;background:var(--bg)}
+.opt svg{flex:none;width:132px;height:62px;border-radius:4px;background:var(--page)}
 .opt span:has(svg){display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
-.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
-.chart{width:100%;height:200px;display:block}
-.kbig{font-family:var(--display);font-weight:700;font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
-.ktable{width:100%;border-collapse:collapse;font-size:15px}
-.ktable td,.ktable th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
-.ktable th{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--muted)}
-.ktable td:first-child,.ktable th:first-child{text-align:left}
 
 /* report */
 .skills{display:flex;flex-direction:column;gap:10px}
-.skill{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:8px}
+.skill{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;border-bottom:1px solid var(--rule);padding-bottom:8px}
 .skill .nm{font-weight:700}
-.skill .ct{font-family:var(--mono);font-size:15px}
+.skill .ct{font-size:15px;font-variant-numeric:tabular-nums}
 .skill .pips{grid-column:1/-1;display:flex;gap:4px;flex-wrap:wrap}
-.skill .pips span{width:20px;height:20px;border-radius:5px;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--surface)}
-.skill .pips .y{background:var(--ok)} .skill .pips .h{background:var(--part)} .skill .pips .n{background:var(--surface);border:2px solid var(--bad);color:var(--bad)}
-.skill .word{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:14px}
-.word.ok{color:var(--ok)} .word.part{color:var(--part)} .word.bad{color:var(--bad)}
+.skill .pips span{width:20px;height:20px;border-radius:5px;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--raised)}
+.skill .pips .y{background:var(--ok)} .skill .pips .h{background:var(--warn)} .skill .pips .n{background:var(--raised);border:2px solid var(--bad);color:var(--bad)}
+.skill .word{font-weight:800;font-size:15px}
+.word.ok{color:var(--ok)} .word.part{color:var(--warn)} .word.bad{color:var(--bad)}
 .review{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.banner{animation:none;transition:none}}
-.banner.add{background:var(--hi);color:#15202b}
-.banner.rem{background:var(--bad);color:#fff}
-.logt tr.pre td{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -275,9 +383,9 @@ button.ghost{font-weight:400;font-size:14px}
       </section>
 
       <section class="board" aria-label="Scoreboard">
-        <div class="score r"><span class="lbl" id="nameR">Reactant side</span><span class="num" id="cR">0</span><span class="rate" id="rF">0.0 throws/s</span></div>
+        <div class="score r"><span class="side" id="nameR">Reactant side</span><span class="count" id="cR">0</span><span class="rate" id="rF">0.0 throws/s</span></div>
         <div class="clock"><span class="lbl">Round</span><span class="t" id="roundNum">0</span><span class="status" id="clockStatus">Waiting</span></div>
-        <div class="score p"><span class="lbl" id="nameP">Product side</span><span class="num" id="cP">0</span><span class="rate" id="rR">0.0 throws/s</span></div>
+        <div class="score p"><span class="side" id="nameP">Product side</span><span class="count" id="cP">0</span><span class="rate" id="rR">0.0 throws/s</span></div>
       </section>
 
       <div class="fieldwrap">
@@ -323,6 +431,136 @@ button.ghost{font-weight:400;font-size:14px}
   </section>
   <p class="sr" aria-live="polite" id="announce"></p>
 </div>
+<script id="simkit-js">
+/* simkit.js d4110c8621: copied in by simkit/build.py. Edit chem1050/worksheets/simkit/simkit.js, not this copy. */
+/* simkit.js: shared helpers for the CHEM 1050 browser simulations. Defines window.SimKit.
+   Source of truth: chem1050/worksheets/simkit/simkit.js. Pages carry a copy inside <script id="simkit-js">,
+   written there by simkit/build.py. Edit this file, then rebuild. No model code lives here: each page keeps its
+   own simulation rules, so a change to this file can never change a page's numbers. */
+(function(){
+'use strict';
+const K={};
+
+/* ---------- DOM ---------- */
+K.$=id=>document.getElementById(id);
+/* set text only when it changed, so screen readers and layout are not disturbed for nothing */
+K.setText=(el,s)=>{s=String(s);if(el.textContent!==s) el.textContent=s;};
+/* show or hide something in space that is always reserved for it (see .gone in simkit.css) */
+K.reserve=(el,show)=>el.classList.toggle('gone',!show);
+/* mark one or more buttons as selected: aria-pressed drives the selected look */
+K.press=(buttons,isOn)=>{
+  const list=typeof buttons==='string'?document.querySelectorAll(buttons):buttons;
+  list.forEach(b=>b.setAttribute('aria-pressed',String(!!isOn(b))));
+};
+/* announce a short message to screen readers through the page's #live region (made if missing) */
+K.say=msg=>{
+  let live=document.getElementById('live');
+  if(!live){live=document.createElement('div');live.id='live';live.className='sr';document.body.appendChild(live);}
+  live.setAttribute('role','status');live.setAttribute('aria-live','polite');
+  live.textContent=msg;
+};
+/* media-query change listener that also works in older Safari */
+K.onMedia=(mq,fn)=>{if(mq.addEventListener) mq.addEventListener('change',fn);else if(mq.addListener) mq.addListener(fn);};
+
+/* ---------- color tokens (for canvas drawing) ---------- */
+let cache={};
+const themeFns=[];
+/* the current value of a token from simkit.css, e.g. K.color('react'); cached until the theme changes */
+K.color=name=>{
+  if(!(name in cache)) cache[name]=getComputedStyle(document.documentElement).getPropertyValue('--'+name).trim();
+  return cache[name];
+};
+/* run fn (usually "redraw") whenever light/dark changes */
+K.onThemeChange=fn=>{themeFns.push(fn);};
+function themeChanged(){cache={};themeFns.forEach(f=>f());}
+K.onMedia(window.matchMedia('(prefers-color-scheme: dark)'),themeChanged);
+new MutationObserver(themeChanged).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---------- canvas ---------- */
+/* size a canvas's drawing buffer to its displayed size at the screen's pixel density */
+K.fitCanvas=c=>{
+  const r=c.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+  const w=Math.round(r.width*dpr), h=Math.round(r.height*dpr);
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
+  return {ctx:c.getContext('2d'),w,h,dpr};
+};
+/* a round axis step (1, 2, 5 times a power of ten) giving about `target` steps up to max */
+K.niceStep=(max,target)=>{
+  const raw=max/target, mag=Math.pow(10,Math.floor(Math.log10(raw))), n=raw/mag;
+  return (n<=1?1:n<=2?2:n<=5?5:10)*mag;
+};
+/* Line graph.
+   o.rows    data rows; each has an x and one value per series key
+   o.series  [{key, color, dash:[], marker:'circle'|'square'}]
+   o.xMax    right end of the x axis (it starts at 0); o.yMax the largest value to fit
+   o.xLabel, o.yLabel  axis titles
+   o.hollow(row)  true to draw that row's markers hollow (e.g. counts just after a change) */
+K.lineChart=(canvas,o)=>{
+  const f=K.fitCanvas(canvas), ctx=f.ctx, dpr=f.dpr;
+  if(!f.w||!f.h) return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const W=f.w/dpr,H=f.h/dpr,L=54,R=10,T=10,B=40;
+  ctx.clearRect(0,0,W,H);
+  const yStep=K.niceStep(o.yMax,4), yMax=Math.ceil(o.yMax/yStep)*yStep;
+  const X=v=>L+(v/o.xMax)*(W-L-R), Y=v=>T+(1-v/yMax)*(H-T-B);
+  const font=K.color('font'), muted=K.color('muted'), page=K.color('page');
+  ctx.font='13px '+font;ctx.fillStyle=muted;ctx.strokeStyle=K.color('rule');ctx.lineWidth=1;ctx.setLineDash([]);
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let v=0;v<=yMax+1e-9;v+=yStep){
+    const y=Math.round(Y(v))+.5;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(W-R,y);ctx.stroke();
+    ctx.fillText(String(Math.round(v)),L-6,y);
+  }
+  const xStep=Math.max(1,K.niceStep(o.xMax,8));
+  ctx.textAlign='center';ctx.textBaseline='top';
+  for(let v=0;v<=o.xMax+1e-9;v+=xStep) ctx.fillText(String(Math.round(v)),X(v),H-B+6);
+  if(o.xLabel) ctx.fillText(o.xLabel,L+(W-L-R)/2,H-17);
+  if(o.yLabel){ctx.save();ctx.translate(11,T+(H-T-B)/2);ctx.rotate(-Math.PI/2);ctx.textBaseline='middle';
+    ctx.fillText(o.yLabel,0,0);ctx.restore();}
+  o.series.forEach(s=>{
+    ctx.strokeStyle=s.color;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.setLineDash(s.dash||[]);ctx.beginPath();
+    o.rows.forEach((e,j)=>{const x=X(e.x),y=Y(e[s.key]); if(j) ctx.lineTo(x,y); else ctx.moveTo(x,y);});
+    ctx.stroke();ctx.setLineDash([]);
+    for(const e of o.rows){
+      const x=X(e.x),y=Y(e[s.key]);
+      ctx.beginPath(); if(s.marker==='square') ctx.rect(x-3.5,y-3.5,7,7); else ctx.arc(x,y,4,0,7);
+      if(o.hollow&&o.hollow(e)){ctx.fillStyle=page;ctx.fill();ctx.lineWidth=1.75;ctx.strokeStyle=s.color;ctx.stroke();}
+      else{ctx.fillStyle=s.color;ctx.fill();}
+    }
+  });
+};
+
+/* ---------- controls ---------- */
+/* A number setting with a slider and a typing box kept in sync.
+   get()  current value;  ids [sliderId, boxId];  apply(v) called when the value really changes
+   live   true: apply while the slider moves; false: apply when it is let go (use for settings that restart).
+   A typed value applies on Enter or on leaving the box, kept inside the box's min and max. */
+K.numSetting=(get,ids,apply,live)=>{
+  const sl=K.$(ids[0]), box=K.$(ids[1]);
+  const clamp=v=>Math.min(+box.max,Math.max(+box.min,Math.round(v)));
+  const commit=v=>{v=clamp(v);box.value=sl.value=v;if(get()!==v) apply(v);};
+  sl.addEventListener('input',()=>{box.value=sl.value;if(live) commit(+sl.value);});
+  sl.addEventListener('change',()=>commit(+sl.value));
+  box.addEventListener('change',()=>{const v=parseFloat(box.value);if(Number.isFinite(v)) commit(v);else box.value=get();});
+  box.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();box.blur();}});
+};
+/* A button that shows and hides a panel (button.disclose + aria-controls). Returns set(on).
+   onChange(on) runs after each change. Opening or closing only shows or hides; it never resets anything. */
+K.disclosure=(btn,panel,onChange)=>{
+  const set=on=>{panel.hidden=!on;btn.setAttribute('aria-expanded',String(on));if(onChange) onChange(on);};
+  btn.addEventListener('click',()=>set(panel.hidden));
+  return set;
+};
+/* A .slot feedback line: shows the hint until an action reports something, with an optional Undo button.
+   Returns show(text, canUndo); show(null) goes back to the hint. */
+K.slot=(slotEl,textEl,undoBtn,hint)=>(text,canUndo)=>{
+  K.setText(textEl,text||hint);
+  slotEl.classList.toggle('on',!!text);
+  if(undoBtn) K.reserve(undoBtn,!!canUndo);
+};
+
+window.SimKit=K;
+})();
+</script>
 
 <script>
 (function(){
@@ -334,7 +572,7 @@ const W=900,H=380,MID=W/2,M=16;
 const SPEED=170, WIND=0.2, RECOVER=0.1, RATE_WIN=4, ROUND=5;
 const TEST=/[?&]test\b/.test(location.search);
 const BASE_SPEED=TEST?40:4, FAST_SPEED=TEST?60:16;
-const STD_NAMES={R:'REACTANTS',P:'PRODUCTS'};
+const STD_NAMES={R:'Reactant side',P:'Product side'};
 const BODY_NAMES={R:'CO₂',P:'H₂CO₃'};
 const cfg={nR:10,nP:10,total:80,start:'R',names:STD_NAMES};
 let spot=0.8/cfg.total;
@@ -344,7 +582,8 @@ let stopAt=null,runDone=null;
 const $=id=>document.getElementById(id);
 const rand=(a,b)=>a+Math.random()*(b-a);
 const sideOf=x=>x<MID?'R':'P';
-const col=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+/* colors and the font come from the simkit tokens */
+const col=n=>window.SimKit.color(n.slice(2));
 
 function spawnBall(side){
   const x=side==='R'?rand(M+12,MID-28):rand(MID+28,W-M-12);
@@ -505,13 +744,12 @@ function drawField(){
   const portrait=h>w;
   const P=portrait?(x,y)=>[y/H*w,x/W*h]:(x,y)=>[x/W*w,y/H*h];
   const k=portrait?w/H*0.85:w/W;
-  ctx.fillStyle=col('--fieldR');portrait?ctx.fillRect(0,0,w,h/2):ctx.fillRect(0,0,w/2,h);
-  ctx.fillStyle=col('--fieldP');portrait?ctx.fillRect(0,h/2,w,h/2):ctx.fillRect(w/2,0,w/2,h);
-  ctx.save();ctx.globalAlpha=.13;ctx.fillStyle=col('--ink');
-  ctx.font=`700 ${Math.round((portrait?52:64)*k)}px "Barlow Condensed", Arial Narrow, sans-serif`;
+  ctx.fillStyle=col('--reactTint');portrait?ctx.fillRect(0,0,w,h/2):ctx.fillRect(0,0,w/2,h);
+  ctx.fillStyle=col('--prodTint');portrait?ctx.fillRect(0,h/2,w,h/2):ctx.fillRect(w/2,0,w/2,h);
+  ctx.save();ctx.globalAlpha=.28;ctx.font=`800 ${Math.round((portrait?46:52)*k)}px ${col('--font')}`;
   ctx.textAlign='center';ctx.textBaseline='middle';
-  if(portrait){ctx.fillText(cfg.names.R,w/2,h/4);ctx.fillText(cfg.names.P,w/2,h*3/4);}
-  else{ctx.fillText(cfg.names.R,w/4,h/2);ctx.fillText(cfg.names.P,w*3/4,h/2);}
+  ctx.fillStyle=col('--react');if(portrait) ctx.fillText(cfg.names.R,w/2,h/4); else ctx.fillText(cfg.names.R,w/4,h/2);
+  ctx.fillStyle=col('--prod');if(portrait) ctx.fillText(cfg.names.P,w/2,h*3/4); else ctx.fillText(cfg.names.P,w*3/4,h/2);
   ctx.restore();
   ctx.strokeStyle=col('--muted');ctx.lineWidth=2*k;ctx.setLineDash([10*k,8*k]);
   ctx.beginPath();portrait?(ctx.moveTo(0,h/2),ctx.lineTo(w,h/2)):(ctx.moveTo(w/2,0),ctx.lineTo(w/2,h));ctx.stroke();ctx.setLineDash([]);
@@ -550,7 +788,7 @@ function drawField(){
       ctx.restore();
     }
   }
-  const cR=col('--react'),cP=col('--prod'),surf=col('--surface');
+  const cR=col('--react'),cP=col('--prod'),surf=col('--raised');
   for(const p of players){
     const [sx,sy]=P(p.x,p.y);
     const bob=p.state==='seek'?Math.sin(p.ph*2)*1.5*k:0;
@@ -583,8 +821,8 @@ function drawChart(){
   const yMaxIn=Math.max(cfg.total,...log.map(e=>Math.max(e.R,e.P)));
   const yStep=niceStep(yMaxIn,4), yMax=Math.ceil(yMaxIn/yStep)*yStep;
   const X=v=>L+((v-xMin)/(xMax-xMin))*(W2-L-R), Y=v=>T+(1-v/yMax)*(H2-T-B);
-  ctx.font='11px "JetBrains Mono", ui-monospace, monospace';ctx.fillStyle=col('--muted');
-  ctx.strokeStyle=col('--line');ctx.lineWidth=1;
+  ctx.font='13px '+col('--font');ctx.fillStyle=col('--muted');
+  ctx.strokeStyle=col('--rule');ctx.lineWidth=1;
   ctx.textAlign='right';ctx.textBaseline='middle';
   for(let v=0;v<=yMax+1e-9;v+=yStep){
     const y=Math.round(Y(v))+.5;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(W2-R,y);ctx.stroke();
@@ -599,7 +837,7 @@ function drawChart(){
     const x=Math.round(X(e.x))+.5;
     ctx.save();ctx.strokeStyle=col('--ink');ctx.lineWidth=1.5;ctx.setLineDash([5,4]);
     ctx.beginPath();ctx.moveTo(x,T-4);ctx.lineTo(x,H2-B);ctx.stroke();ctx.restore();
-    ctx.save();ctx.font='700 12px "Atkinson Hyperlegible", system-ui, sans-serif';ctx.fillStyle=col('--ink');ctx.textBaseline='top';
+    ctx.save();ctx.font='700 13px '+col('--font');ctx.fillStyle=col('--ink');ctx.textBaseline='top';
     const tw=ctx.measureText(e.label).width;
     ctx.textAlign=x+6+tw>W2-R?'right':'left';
     ctx.fillText(e.label,ctx.textAlign==='left'?x+6:x-6,4);ctx.restore();
@@ -611,7 +849,7 @@ function drawChart(){
     for(const e of log){
       ctx.beginPath();ctx.arc(X(e.x),Y(e[key]),3.5,0,7);
       if(e.kind==='round'){ctx.fillStyle=c;ctx.fill();}
-      else{ctx.fillStyle=col('--surface');ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle=c;ctx.stroke();}
+      else{ctx.fillStyle=col('--raised');ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle=c;ctx.stroke();}
     }
   });
 }
@@ -847,7 +1085,7 @@ function mini(kind){
              b:[[80,0],[57,23],[44,36],[40,40],[41,39],[39,41],[40,40]],
              c:[[80,0],[20,60],[70,10],[15,65],[72,8],[18,62],[75,5]]}[kind];
   const path=j=>pts.map((p,i)=>`${i?'L':'M'}${X(i)},${Y(p[j])}`).join('');
-  return `<svg viewBox="0 0 132 62" aria-hidden="true"><path d="M8,54H128" stroke="var(--line)" stroke-width="1"/><path d="${path(0)}" fill="none" stroke="var(--react)" stroke-width="2.2"/><path d="${path(1)}" fill="none" stroke="var(--prod)" stroke-width="2.2" stroke-dasharray="4 3"/></svg>`;
+  return `<svg viewBox="0 0 132 62" aria-hidden="true"><path d="M8,54H128" stroke="var(--rule)" stroke-width="1"/><path d="${path(0)}" fill="none" stroke="var(--react)" stroke-width="2.2"/><path d="${path(1)}" fill="none" stroke="var(--prod)" stroke-width="2.2" stroke-dasharray="4 3"/></svg>`;
 }
 const near=(v,target,okTol,partTol)=>Math.abs(v-target)<=okTol?'ok':Math.abs(v-target)<=partTol?'part':'bad';
 
