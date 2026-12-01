@@ -5,26 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Equilibrium Snowball Fight</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<style>
-/* Layout: the fight (scoreboard, field, disturb buttons) on the left, the record (round log, graph) on the right.
-   On phones it is one column and the scoreboard stacks around the turned field: reactant above, product below.
-   Anything that appears during use (undo, bring back, feedback) has its space reserved, so the page never shifts.
-   No web fonts are fetched. To use Atkinson Hyperlegible, self-host it and add an @font-face rule here. */
+<style id="simkit-css">
+/* simkit.css 82414af1ae: copied in by simkit/build.py. Edit chem1050/worksheets/simkit/simkit.css, not this copy. */
+/* simkit.css: shared look and controls for the CHEM 1050 browser simulations.
+   Source of truth: chem1050/worksheets/simkit/simkit.css. Pages carry a copy inside <style id="simkit-css">,
+   written there by simkit/build.py, so every page stays one self-contained file. Edit this file, then rebuild.
+
+   Rules every page keeps (see README.md):
+   - One typeface, sentence case, no all-caps labels, no monospace numerals.
+   - Nothing that appears during use may move the page: give it reserved space and toggle .gone.
+   - No fixed-position toasts (pages may sit inside a D2L frame).
+   - Colors only from the tokens below, so light and dark both work. */
+
+/* ---------- tokens ---------- */
 :root{
   --page:#f6f8fa; --raised:#ffffff; --ink:#1b2733; --muted:#52606e; --rule:#c3ced8;
-  --react:#1f5fa8; --prod:#b4461d;
-  --fieldR:#d6e4f2; --fieldP:#f4ddd0; --ball:#ffffff; --ballEdge:#55687b; --shadow:rgba(27,39,51,.2);
+  /* the two sides of a reaction, and their pale tints for areas */
+  --react:#1f5fa8; --prod:#b4461d; --reactTint:#d6e4f2; --prodTint:#f4ddd0;
+  /* particles drawn on a canvas */
+  --ball:#ffffff; --ballEdge:#55687b; --shadow:rgba(27,39,51,.2);
+  /* feedback: right, partly right, wrong (text color and a pale background) */
+  --ok:#1d6b40; --okTint:#e2f1e7; --warn:#8a5300; --warnTint:#fbefd9; --bad:#a8231c; --badTint:#fbe4e2;
   --font:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --page:#10171f; --raised:#18212c; --ink:#e6edf3; --muted:#9aa8b6; --rule:#2e3b4a;
-  --react:#74aeea; --prod:#f0906a;
-  --fieldR:#172a42; --fieldP:#38221a; --ball:#f4f7fa; --ballEdge:#c3d0dc; --shadow:rgba(0,0,0,.5); color-scheme:dark}}
+  --react:#74aeea; --prod:#f0906a; --reactTint:#172a42; --prodTint:#38221a;
+  --ball:#f4f7fa; --ballEdge:#c3d0dc; --shadow:rgba(0,0,0,.5);
+  --ok:#6cc995; --okTint:#13291c; --warn:#e3a94d; --warnTint:#2c2210; --bad:#f28b82; --badTint:#33191a;
+  color-scheme:dark}}
 :root[data-theme="dark"]{
   --page:#10171f; --raised:#18212c; --ink:#e6edf3; --muted:#9aa8b6; --rule:#2e3b4a;
-  --react:#74aeea; --prod:#f0906a;
-  --fieldR:#172a42; --fieldP:#38221a; --ball:#f4f7fa; --ballEdge:#c3d0dc; --shadow:rgba(0,0,0,.5); color-scheme:dark}
+  --react:#74aeea; --prod:#f0906a; --reactTint:#172a42; --prodTint:#38221a;
+  --ball:#f4f7fa; --ballEdge:#c3d0dc; --shadow:rgba(0,0,0,.5);
+  --ok:#6cc995; --okTint:#13291c; --warn:#e3a94d; --warnTint:#2c2210; --bad:#f28b82; --badTint:#33191a;
+  color-scheme:dark}
 
+/* ---------- base ---------- */
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scrollbar-gutter:stable}
@@ -32,6 +49,8 @@ body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font);fo
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .wrap{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:16px;
   padding:16px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+/* kept in the layout but invisible and unfocusable, so showing it moves nothing */
+.gone{visibility:hidden}
 
 /* ---------- type ---------- */
 h1{font-size:clamp(24px,3.2vw,32px);line-height:1.1;font-weight:700;letter-spacing:-.01em;margin:0}
@@ -39,34 +58,34 @@ h2{font-size:18px;font-weight:700;margin:0 0 6px}
 .intro{margin:4px 0 0;color:var(--muted);max-width:68ch}
 .note{font-size:14px;color:var(--muted);margin:0}
 .grouplabel{font-weight:700}
+.r-text{color:var(--react)} .p-text{color:var(--prod)}
 
-/* ---------- controls ---------- */
+/* ---------- buttons ---------- */
 button{font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:var(--raised);
   border:1px solid var(--rule);border-radius:6px;padding:0 14px;min-height:44px;cursor:pointer}
 button:hover:not(:disabled){border-color:var(--ink)}
-button:focus-visible,input:focus-visible,select:focus-visible,.tablewrap:focus-visible,.slot:focus-visible{
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{
   outline:3px solid var(--react);outline-offset:2px}
 button:disabled{opacity:.45;cursor:not-allowed}
 button.primary,button[aria-pressed="true"]{background:var(--ink);color:var(--page);border-color:var(--ink)}
 button.quiet{background:none;border-color:transparent;font-weight:400;text-decoration:underline;padding:0 6px}
 button.mini{min-height:24px;font-size:14px;padding:0 4px}
-/* kept in the layout but invisible and unfocusable, so showing it moves nothing */
-.gone{visibility:hidden}
+/* a row of choices where one is selected (aria-pressed), e.g. match presets */
+.choices{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+/* joined buttons, e.g. speed 1x 2x 4x */
+.seg{display:inline-flex}
+.seg button{position:relative;border-radius:0;min-width:48px;padding:0 10px}
+.seg button+button{margin-left:-1px}
+.seg button:first-child{border-radius:6px 0 0 6px}
+.seg button:last-child{border-radius:0 6px 6px 0}
+.seg button[aria-pressed="true"]{z-index:1}
+/* a reaction-side button: colored edge on the side it acts on */
+button.r-edge{box-shadow:inset 5px 0 0 var(--react);padding-left:18px}
+button.p-edge{box-shadow:inset -5px 0 0 var(--prod);padding-right:18px}
 
-header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 24px}
-.hdrside{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
-.customnote{margin:0;font-size:14px;color:var(--ink);text-align:right;min-height:24px}
-#advBtn::after{content:"";display:inline-block;vertical-align:middle;margin-left:8px;
-  border:5px solid transparent;border-bottom-width:0;border-top-color:currentColor}
-#advBtn[aria-expanded="true"]::after{transform:rotate(180deg)}
-.match{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
-
-/* ---------- advanced options ---------- */
+/* ---------- form controls ---------- */
 fieldset{border:0;margin:0;padding:0;min-width:0}
 legend{padding:0;font-weight:700}
-.adv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px 32px;
-  padding:14px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.adv legend{margin-bottom:6px}
 .row{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}
 .lab{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .numbox{width:4.6em;font:inherit;font-variant-numeric:tabular-nums;text-align:right;padding:6px;
@@ -76,61 +95,37 @@ select{font:inherit;min-height:40px;padding:8px;border:1px solid var(--rule);bor
   background:var(--raised);color:var(--ink)}
 .check{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
 .check input{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--ink)}
-.advfoot{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 
-/* ---------- the fight ---------- */
-.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
-@media (min-width:1100px){.cols{grid-template-columns:minmax(0,1fr) 360px;align-items:start}}
-.cols.solo{grid-template-columns:minmax(0,1fr)}
-.fight,.record{display:flex;flex-direction:column;gap:14px;min-width:0}
+/* ---------- page header with an options button and its reserved status line ---------- */
+header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 24px}
+.hdrside{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.hdrnote{margin:0;font-size:14px;color:var(--ink);text-align:right;min-height:24px}
+button.disclose::after{content:"";display:inline-block;vertical-align:middle;margin-left:8px;
+  border:5px solid transparent;border-bottom-width:0;border-top-color:currentColor}
+button.disclose[aria-expanded="true"]::after{transform:rotate(180deg)}
+/* the options panel it opens: plain show/hide, pushes the page down */
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px 32px;
+  padding:14px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.options legend{margin-bottom:6px}
+.options .foot{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 
-.stage{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
-  grid-template-areas:"r c p" "f f f";gap:0 12px}
-.score{display:flex;flex-direction:column;padding:8px 0 10px;border-top:5px solid var(--ink);min-width:0}
-.score.r{grid-area:r;border-top-color:var(--react)}
-.score.p{grid-area:p;border-top-color:var(--prod);align-items:flex-end;text-align:right}
-.side{font-weight:700}
-.nums{display:flex;flex-direction:column}
-.score.r .nums{align-items:flex-start}
-.score.p .nums{align-items:flex-end}
-.count{font-size:clamp(44px,6vw,68px);font-weight:800;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.score.r .count{color:var(--react)}
-.score.p .count{color:var(--prod)}
-.rate{font-size:18px;margin-top:4px;font-variant-numeric:tabular-nums}
-.centre{grid-area:c;width:176px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
-  gap:6px;padding:8px 0 10px;text-align:center}
-.where{display:flex;flex-direction:column;align-items:center}
-.roundline{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
-.status{font-size:14px;color:var(--muted);min-height:1.45em}
-#play{width:100%}
-#field{grid-area:f;display:block;width:100%;aspect-ratio:900/380;border-radius:4px;
-  max-height:max(260px,calc(100vh - 330px));max-height:max(260px,calc(100dvh - 330px))}
-
-.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
-.speed{display:flex;align-items:center;gap:10px}
-.seg{display:inline-flex}
-.seg button{position:relative;border-radius:0;min-width:48px;padding:0 10px}
-.seg button+button{margin-left:-1px}
-.seg button:first-child{border-radius:6px 0 0 6px}
-.seg button:last-child{border-radius:0 6px 6px 0}
-.seg button[aria-pressed="true"]{z-index:1}
-
-.disturb{border-top:1px solid var(--rule);padding-top:6px}
-.disturb legend{padding-right:10px}
-.stack{display:flex;flex-direction:column;gap:6px}
-.sides{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}
-.sidebtns{display:flex;flex-wrap:wrap;gap:8px}
-.sidebtns.p{justify-content:flex-end}
-.sidebtns.r button{box-shadow:inset 5px 0 0 var(--react);padding-left:18px}
-.sidebtns.p button{box-shadow:inset -5px 0 0 var(--prod);padding-right:18px}
-/* one fixed line under the buttons: the hint by default, the result of a change (with Undo) after one */
+/* ---------- a one-line feedback slot: hint by default, a result (often with Undo) after an action ---------- */
 .slot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;min-height:44px;
   font-size:14px;color:var(--muted)}
 .slot.on{color:var(--ink)}
 .slot button{flex:none}
 
-/* ---------- the record ---------- */
-/* fixed height: rows fill in without pushing the graph down. It fits rounds 0 to 6 without scrolling. */
+/* ---------- two-sided scoreboard pieces ---------- */
+.score{display:flex;flex-direction:column;padding:8px 0 10px;border-top:5px solid var(--ink);min-width:0}
+.score.r{border-top-color:var(--react)}
+.score.p{border-top-color:var(--prod);align-items:flex-end;text-align:right}
+.side{font-weight:700}
+.count{font-size:clamp(44px,6vw,68px);font-weight:800;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.score.r .count{color:var(--react)}
+.score.p .count{color:var(--prod)}
+.rate{font-size:18px;margin-top:4px;font-variant-numeric:tabular-nums}
+
+/* ---------- records: a fixed-height table that fills without moving what is below it ---------- */
 .tablewrap{height:284px;overflow:auto;scrollbar-gutter:stable;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th{position:sticky;top:0;background:var(--page);text-align:right;font-size:14px;font-weight:700;
@@ -142,26 +137,72 @@ td.p{color:var(--prod);font-weight:700}
 tr.change td{font-style:italic}
 tr.change td:first-child{font-size:14px}
 .kbig{font-size:44px;font-weight:800;line-height:1;margin:0 0 4px;font-variant-numeric:tabular-nums}
-.kinfo{min-height:62px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 4px;font-size:14px}
 .legend svg{vertical-align:middle;margin-right:4px}
 .chart{display:block;width:100%;height:230px}
 
+/* ---------- feedback states, for pages that check answers ---------- */
+.is-ok{color:var(--ok)} .is-warn{color:var(--warn)} .is-bad{color:var(--bad)}
+.box-ok{background:var(--okTint);border-left:4px solid var(--ok)}
+.box-warn{background:var(--warnTint);border-left:4px solid var(--warn)}
+.box-bad{background:var(--badTint);border-left:4px solid var(--bad)}
+
+/* ---------- phones ---------- */
+@media (max-width:700px){
+  .hdrside{align-items:flex-start}
+  .hdrnote{text-align:left}
+  button.mini{padding-left:0}
+  .count{font-size:40px}
+  .rate{font-size:16px;margin-top:0}
+}
+</style>
+<style>
+/* Page styles for this simulation only; shared styles come from simkit (the block above).
+   Layout: the fight (scoreboard, field, disturb buttons) on the left, the record (round log, graph) on the right.
+   On phones it is one column and the scoreboard stacks around the turned field: reactant above, product below.
+   Anything that appears during use (undo, bring back, feedback) has its space reserved, so the page never shifts. */
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@media (min-width:1100px){.cols{grid-template-columns:minmax(0,1fr) 360px;align-items:start}}
+.cols.solo{grid-template-columns:minmax(0,1fr)}
+.fight,.record{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+.stage{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  grid-template-areas:"r c p" "f f f";gap:0 12px}
+.score.r{grid-area:r}
+.score.p{grid-area:p}
+.nums{display:flex;flex-direction:column}
+.score.r .nums{align-items:flex-start}
+.score.p .nums{align-items:flex-end}
+.centre{grid-area:c;width:176px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  gap:6px;padding:8px 0 10px;text-align:center}
+.where{display:flex;flex-direction:column;align-items:center}
+.roundline{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.status{font-size:14px;color:var(--muted);min-height:1.45em}
+#play{width:100%}
+#field{grid-area:f;display:block;width:100%;aspect-ratio:900/380;border-radius:4px;
+  max-height:max(260px,calc(100vh - 330px));max-height:max(260px,calc(100dvh - 330px))}
+
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.speed{display:flex;align-items:center;gap:10px}
+
+.disturb{border-top:1px solid var(--rule);padding-top:6px}
+.disturb legend{padding-right:10px}
+.stack{display:flex;flex-direction:column;gap:6px}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}
+.sidebtns{display:flex;flex-wrap:wrap;gap:8px}
+.sidebtns.p{justify-content:flex-end}
+.kinfo{min-height:62px}
+
 /* ---------- phones: field is turned, so the scoreboard stacks to match ---------- */
 @media (max-width:700px){
-  :root{--stagex:250px}
-  .hdrside{align-items:flex-start}
-  .customnote{text-align:left}   /* height of the stage apart from the field: round line, both score rows, small margin */
+  :root{--stagex:250px}   /* height of the stage apart from the field: round line, both score rows, small margin */
   .stage{grid-template-columns:minmax(0,1fr);grid-template-areas:"c" "r" "f" "p";gap:0}
   .centre{width:auto;flex-direction:row;align-items:center;justify-content:space-between;text-align:left;padding:0 0 10px}
   .where{align-items:flex-start}
-  button.mini{padding-left:0}
   #play{width:auto;min-width:128px}
   .score.r,.score.p{flex-direction:row;align-items:center;justify-content:space-between;text-align:left;padding:6px 0}
   .score.p{border-top:0;border-bottom:5px solid var(--prod)}
   .score.r .nums,.score.p .nums{align-items:flex-end;text-align:right}
-  .count{font-size:40px}
-  .rate{font-size:16px;margin-top:0}
   /* sized from the screen height so the whole stage (round, Resume, both counts, field) fits on one screen.
      svh is the small viewport, so the field does not resize when the browser bar hides while scrolling. */
   #field{aspect-ratio:auto;max-height:none;height:clamp(240px,calc(100vh - var(--stagex)),460px);
@@ -180,19 +221,19 @@ tr.change td:first-child{font-size:14px}
       <p class="intro">Two teams throw snowballs across the line. Each team tries to keep its own side clear. The fight pauses after every 5-second round so you can write down the counts.</p>
     </div>
     <div class="hdrside">
-      <button id="advBtn" aria-expanded="false" aria-controls="adv">Advanced options</button>
-      <p class="customnote gone" id="customNote">Settings differ from the worksheet. <button class="quiet mini" id="customStd">Back to standard</button></p>
+      <button class="disclose" id="advBtn" aria-expanded="false" aria-controls="adv">Advanced options</button>
+      <p class="hdrnote gone" id="customNote">Settings differ from the worksheet. <button class="quiet mini" id="customStd">Back to standard</button></p>
     </div>
   </header>
 
-  <div class="match" role="group" aria-labelledby="matchLbl">
+  <div class="choices" role="group" aria-labelledby="matchLbl">
     <span class="grouplabel" id="matchLbl">Match</span>
     <button data-preset="10,10" aria-pressed="true">Even teams (10 v 10)</button>
     <button data-preset="4,16" aria-pressed="false">Few on reactant side (4 v 16)</button>
     <button data-preset="16,4" aria-pressed="false">Few on product side (16 v 4)</button>
   </div>
 
-  <section class="adv" id="adv" hidden aria-label="Advanced options">
+  <section class="options" id="adv" hidden aria-label="Advanced options">
     <fieldset>
       <legend>Teams</legend>
       <div class="row">
@@ -231,7 +272,7 @@ tr.change td:first-child{font-size:14px}
       <label class="check" for="shRatio"><input type="checkbox" id="shRatio"> P ÷ R column in the log</label>
       <label class="check" for="shK"><input type="checkbox" id="shK"> K from the last 3 rounds</label>
     </fieldset>
-    <div class="advfoot">
+    <div class="foot">
       <button id="stdBtn" disabled>Back to standard settings</button>
       <p class="note" id="stdNote">These are the standard settings the worksheet uses.</p>
     </div>
@@ -275,8 +316,8 @@ tr.change td:first-child{font-size:14px}
         <legend>Disturb the equilibrium</legend>
         <div class="stack">
           <div class="sides">
-            <div class="sidebtns r"><button id="addR">+50 to reactant side</button><button id="remR">−50 from reactant side</button></div>
-            <div class="sidebtns p"><button id="addP">+50 to product side</button><button id="remP">−50 from product side</button></div>
+            <div class="sidebtns r"><button class="r-edge" id="addR">+50 to reactant side</button><button class="r-edge" id="remR">−50 from reactant side</button></div>
+            <div class="sidebtns p"><button class="p-edge" id="addP">+50 to product side</button><button class="p-edge" id="remP">−50 from product side</button></div>
           </div>
           <p class="slot" id="feedback" tabindex="-1"><span id="feedbackText">These work while the fight is paused. Each change is added to the round log.</span><button class="quiet gone" id="undoBtn">Undo</button></p>
         </div>
@@ -311,6 +352,136 @@ tr.change td:first-child{font-size:14px}
   <div class="sr" id="live" role="status" aria-live="polite"></div>
 </div>
 
+<script id="simkit-js">
+/* simkit.js d4110c8621: copied in by simkit/build.py. Edit chem1050/worksheets/simkit/simkit.js, not this copy. */
+/* simkit.js: shared helpers for the CHEM 1050 browser simulations. Defines window.SimKit.
+   Source of truth: chem1050/worksheets/simkit/simkit.js. Pages carry a copy inside <script id="simkit-js">,
+   written there by simkit/build.py. Edit this file, then rebuild. No model code lives here: each page keeps its
+   own simulation rules, so a change to this file can never change a page's numbers. */
+(function(){
+'use strict';
+const K={};
+
+/* ---------- DOM ---------- */
+K.$=id=>document.getElementById(id);
+/* set text only when it changed, so screen readers and layout are not disturbed for nothing */
+K.setText=(el,s)=>{s=String(s);if(el.textContent!==s) el.textContent=s;};
+/* show or hide something in space that is always reserved for it (see .gone in simkit.css) */
+K.reserve=(el,show)=>el.classList.toggle('gone',!show);
+/* mark one or more buttons as selected: aria-pressed drives the selected look */
+K.press=(buttons,isOn)=>{
+  const list=typeof buttons==='string'?document.querySelectorAll(buttons):buttons;
+  list.forEach(b=>b.setAttribute('aria-pressed',String(!!isOn(b))));
+};
+/* announce a short message to screen readers through the page's #live region (made if missing) */
+K.say=msg=>{
+  let live=document.getElementById('live');
+  if(!live){live=document.createElement('div');live.id='live';live.className='sr';document.body.appendChild(live);}
+  live.setAttribute('role','status');live.setAttribute('aria-live','polite');
+  live.textContent=msg;
+};
+/* media-query change listener that also works in older Safari */
+K.onMedia=(mq,fn)=>{if(mq.addEventListener) mq.addEventListener('change',fn);else if(mq.addListener) mq.addListener(fn);};
+
+/* ---------- color tokens (for canvas drawing) ---------- */
+let cache={};
+const themeFns=[];
+/* the current value of a token from simkit.css, e.g. K.color('react'); cached until the theme changes */
+K.color=name=>{
+  if(!(name in cache)) cache[name]=getComputedStyle(document.documentElement).getPropertyValue('--'+name).trim();
+  return cache[name];
+};
+/* run fn (usually "redraw") whenever light/dark changes */
+K.onThemeChange=fn=>{themeFns.push(fn);};
+function themeChanged(){cache={};themeFns.forEach(f=>f());}
+K.onMedia(window.matchMedia('(prefers-color-scheme: dark)'),themeChanged);
+new MutationObserver(themeChanged).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---------- canvas ---------- */
+/* size a canvas's drawing buffer to its displayed size at the screen's pixel density */
+K.fitCanvas=c=>{
+  const r=c.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+  const w=Math.round(r.width*dpr), h=Math.round(r.height*dpr);
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
+  return {ctx:c.getContext('2d'),w,h,dpr};
+};
+/* a round axis step (1, 2, 5 times a power of ten) giving about `target` steps up to max */
+K.niceStep=(max,target)=>{
+  const raw=max/target, mag=Math.pow(10,Math.floor(Math.log10(raw))), n=raw/mag;
+  return (n<=1?1:n<=2?2:n<=5?5:10)*mag;
+};
+/* Line graph.
+   o.rows    data rows; each has an x and one value per series key
+   o.series  [{key, color, dash:[], marker:'circle'|'square'}]
+   o.xMax    right end of the x axis (it starts at 0); o.yMax the largest value to fit
+   o.xLabel, o.yLabel  axis titles
+   o.hollow(row)  true to draw that row's markers hollow (e.g. counts just after a change) */
+K.lineChart=(canvas,o)=>{
+  const f=K.fitCanvas(canvas), ctx=f.ctx, dpr=f.dpr;
+  if(!f.w||!f.h) return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const W=f.w/dpr,H=f.h/dpr,L=54,R=10,T=10,B=40;
+  ctx.clearRect(0,0,W,H);
+  const yStep=K.niceStep(o.yMax,4), yMax=Math.ceil(o.yMax/yStep)*yStep;
+  const X=v=>L+(v/o.xMax)*(W-L-R), Y=v=>T+(1-v/yMax)*(H-T-B);
+  const font=K.color('font'), muted=K.color('muted'), page=K.color('page');
+  ctx.font='13px '+font;ctx.fillStyle=muted;ctx.strokeStyle=K.color('rule');ctx.lineWidth=1;ctx.setLineDash([]);
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let v=0;v<=yMax+1e-9;v+=yStep){
+    const y=Math.round(Y(v))+.5;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(W-R,y);ctx.stroke();
+    ctx.fillText(String(Math.round(v)),L-6,y);
+  }
+  const xStep=Math.max(1,K.niceStep(o.xMax,8));
+  ctx.textAlign='center';ctx.textBaseline='top';
+  for(let v=0;v<=o.xMax+1e-9;v+=xStep) ctx.fillText(String(Math.round(v)),X(v),H-B+6);
+  if(o.xLabel) ctx.fillText(o.xLabel,L+(W-L-R)/2,H-17);
+  if(o.yLabel){ctx.save();ctx.translate(11,T+(H-T-B)/2);ctx.rotate(-Math.PI/2);ctx.textBaseline='middle';
+    ctx.fillText(o.yLabel,0,0);ctx.restore();}
+  o.series.forEach(s=>{
+    ctx.strokeStyle=s.color;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.setLineDash(s.dash||[]);ctx.beginPath();
+    o.rows.forEach((e,j)=>{const x=X(e.x),y=Y(e[s.key]); if(j) ctx.lineTo(x,y); else ctx.moveTo(x,y);});
+    ctx.stroke();ctx.setLineDash([]);
+    for(const e of o.rows){
+      const x=X(e.x),y=Y(e[s.key]);
+      ctx.beginPath(); if(s.marker==='square') ctx.rect(x-3.5,y-3.5,7,7); else ctx.arc(x,y,4,0,7);
+      if(o.hollow&&o.hollow(e)){ctx.fillStyle=page;ctx.fill();ctx.lineWidth=1.75;ctx.strokeStyle=s.color;ctx.stroke();}
+      else{ctx.fillStyle=s.color;ctx.fill();}
+    }
+  });
+};
+
+/* ---------- controls ---------- */
+/* A number setting with a slider and a typing box kept in sync.
+   get()  current value;  ids [sliderId, boxId];  apply(v) called when the value really changes
+   live   true: apply while the slider moves; false: apply when it is let go (use for settings that restart).
+   A typed value applies on Enter or on leaving the box, kept inside the box's min and max. */
+K.numSetting=(get,ids,apply,live)=>{
+  const sl=K.$(ids[0]), box=K.$(ids[1]);
+  const clamp=v=>Math.min(+box.max,Math.max(+box.min,Math.round(v)));
+  const commit=v=>{v=clamp(v);box.value=sl.value=v;if(get()!==v) apply(v);};
+  sl.addEventListener('input',()=>{box.value=sl.value;if(live) commit(+sl.value);});
+  sl.addEventListener('change',()=>commit(+sl.value));
+  box.addEventListener('change',()=>{const v=parseFloat(box.value);if(Number.isFinite(v)) commit(v);else box.value=get();});
+  box.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();box.blur();}});
+};
+/* A button that shows and hides a panel (button.disclose + aria-controls). Returns set(on).
+   onChange(on) runs after each change. Opening or closing only shows or hides; it never resets anything. */
+K.disclosure=(btn,panel,onChange)=>{
+  const set=on=>{panel.hidden=!on;btn.setAttribute('aria-expanded',String(on));if(onChange) onChange(on);};
+  btn.addEventListener('click',()=>set(panel.hidden));
+  return set;
+};
+/* A .slot feedback line: shows the hint until an action reports something, with an optional Undo button.
+   Returns show(text, canUndo); show(null) goes back to the hint. */
+K.slot=(slotEl,textEl,undoBtn,hint)=>(text,canUndo)=>{
+  K.setText(textEl,text||hint);
+  slotEl.classList.toggle('on',!!text);
+  if(undoBtn) K.reserve(undoBtn,!!canUndo);
+};
+
+window.SimKit=K;
+})();
+</script>
 <script>
 (function(){
 'use strict';
@@ -330,9 +501,9 @@ let players=[],balls=[],events=[],log=[];
 let t=0,running=false,speed=1,nextRound=ROUND,freezing=false,roundN=0,counted=false;
 let undoStack=[];   /* disturbances made since the fight was last paused; cleared on Start or Resume */
 let saved=null;     /* the match that was just cleared, kept until the next Start so it can be brought back */
-let fieldDirty=true,chartDirty=true,pal=null;
+let fieldDirty=true,chartDirty=true;
 
-const $=id=>document.getElementById(id);
+const K=window.SimKit, $=K.$, setText=K.setText, say=K.say, fitCanvas=K.fitCanvas;
 const field=$('field'), chart=$('chart');
 const rand=(a,b)=>a+Math.random()*(b-a);
 const sideOf=x=>x<MID?'R':'P';
@@ -342,8 +513,6 @@ const teamKey=()=>cfg.nR+','+cfg.nP;
 const phone=window.matchMedia('(max-width:700px)');
 const calm=window.matchMedia('(prefers-reduced-motion: reduce)');
 function touch(){fieldDirty=true;chartDirty=true;}
-function setText(el,s){s=String(s);if(el.textContent!==s) el.textContent=s;}
-function say(msg){$('live').textContent=msg;}
 
 function spawnBall(side){
   const x=side==='R'?rand(M+12,MID-28):rand(MID+28,W-M-12);
@@ -489,19 +658,11 @@ function step(dt){
 }
 
 /* ---------- drawing (only when something changed) ---------- */
+/* colors come from the simkit tokens; the field uses the reaction-side tints */
 function colors(){
-  if(!pal){
-    const cs=getComputedStyle(document.documentElement), v=n=>cs.getPropertyValue(n).trim();
-    pal={ink:v('--ink'),muted:v('--muted'),rule:v('--rule'),page:v('--page'),react:v('--react'),prod:v('--prod'),
-      fieldR:v('--fieldR'),fieldP:v('--fieldP'),ball:v('--ball'),ballEdge:v('--ballEdge'),shadow:v('--shadow'),font:v('--font')};
-  }
-  return pal;
-}
-function fitCanvas(c){
-  const r=c.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
-  const w=Math.round(r.width*dpr), h=Math.round(r.height*dpr);
-  if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
-  return {ctx:c.getContext('2d'),w,h,dpr};
+  const c=K.color;
+  return {ink:c('ink'),muted:c('muted'),rule:c('rule'),page:c('page'),react:c('react'),prod:c('prod'),
+    fieldR:c('reactTint'),fieldP:c('prodTint'),ball:c('ball'),ballEdge:c('ballEdge'),shadow:c('shadow'),font:c('font')};
 }
 function drawField(){
   const c=colors(), f=fitCanvas(field), ctx=f.ctx, w=f.w, h=f.h;
@@ -544,47 +705,13 @@ function drawField(){
     ctx.fillText('Time! Counting…',w/2,h/2);ctx.restore();
   }
 }
-function niceStep(max,target){
-  const raw=max/target, mag=Math.pow(10,Math.floor(Math.log10(raw))), n=raw/mag;
-  return (n<=1?1:n<=2?2:n<=5?5:10)*mag;
-}
+/* same axes as the worksheet's prediction graph until the data outgrows them.
+   reactant: solid line, round markers. product: dashed line, square markers (as on the worksheet) */
 function drawChart(){
-  const c=colors(), f=fitCanvas(chart), ctx=f.ctx, dpr=f.dpr;
-  if(!f.w||!f.h) return;
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  const W2=f.w/dpr,H2=f.h/dpr,L=54,R=10,T=10,B=40;
-  ctx.clearRect(0,0,W2,H2);
-  /* same axes as the worksheet's prediction graph until the data outgrows them */
   const lastX=log.length?log[log.length-1].x:0;
-  const xMax=Math.max(6,lastX);
-  const yMaxIn=Math.max(cfg.total,...log.map(e=>Math.max(e.R,e.P)));
-  const yStep=niceStep(yMaxIn,4), yMax=Math.ceil(yMaxIn/yStep)*yStep;
-  const X=v=>L+(v/xMax)*(W2-L-R), Y=v=>T+(1-v/yMax)*(H2-T-B);
-  ctx.font='13px '+c.font;ctx.fillStyle=c.muted;ctx.strokeStyle=c.rule;ctx.lineWidth=1;ctx.setLineDash([]);
-  ctx.textAlign='right';ctx.textBaseline='middle';
-  for(let v=0;v<=yMax+1e-9;v+=yStep){
-    const y=Math.round(Y(v))+.5;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(W2-R,y);ctx.stroke();
-    ctx.fillText(String(Math.round(v)),L-6,y);
-  }
-  const xStep=Math.max(1,niceStep(xMax,8));
-  ctx.textAlign='center';ctx.textBaseline='top';
-  for(let v=0;v<=xMax+1e-9;v+=xStep) ctx.fillText(String(Math.round(v)),X(v),H2-B+6);
-  ctx.fillText('round',L+(W2-L-R)/2,H2-17);
-  ctx.save();ctx.translate(11,T+(H2-T-B)/2);ctx.rotate(-Math.PI/2);ctx.textBaseline='middle';
-  ctx.fillText('snowballs on a side',0,0);ctx.restore();
-  /* reactant: solid line, round markers. product: dashed line, square markers (as on the worksheet) */
-  [['R',c.react,[]],['P',c.prod,[7,4]]].forEach(s=>{
-    const key=s[0],colr=s[1];
-    ctx.strokeStyle=colr;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.setLineDash(s[2]);ctx.beginPath();
-    log.forEach((e,j)=>{const x=X(e.x),y=Y(e[key]); if(j) ctx.lineTo(x,y); else ctx.moveTo(x,y);});
-    ctx.stroke();ctx.setLineDash([]);
-    for(const e of log){
-      const x=X(e.x),y=Y(e[key]);
-      ctx.beginPath(); if(key==='R') ctx.arc(x,y,4,0,7); else ctx.rect(x-3.5,y-3.5,7,7);
-      if(e.kind==='round'){ctx.fillStyle=colr;ctx.fill();}
-      else{ctx.fillStyle=c.page;ctx.fill();ctx.lineWidth=1.75;ctx.strokeStyle=colr;ctx.stroke();}
-    }
-  });
+  K.lineChart(chart,{rows:log,xMax:Math.max(6,lastX),yMax:Math.max(cfg.total,...log.map(e=>Math.max(e.R,e.P))),
+    xLabel:'round',yLabel:'snowballs on a side',hollow:e=>e.kind==='change',
+    series:[{key:'R',color:K.color('react'),dash:[],marker:'circle'},{key:'P',color:K.color('prod'),dash:[7,4],marker:'square'}]});
 }
 
 /* ---------- scoreboard, log, reserved slots ---------- */
@@ -632,18 +759,14 @@ function isCustom(){
   return !PRESETS.includes(teamKey())||Object.keys(STD).some(k=>k!=='nR'&&k!=='nP'&&cfg[k]!==STD[k]);
 }
 /* these three only swap text or visibility inside space that is always there */
-function updateSaved(){$('restoreBtn').classList.toggle('gone',!saved);}
+function updateSaved(){K.reserve($('restoreBtn'),!!saved);}
 function updateStandard(){
   const custom=isCustom();
   $('stdBtn').disabled=!custom;
   setText($('stdNote'),custom?'Some settings differ from the standard ones the worksheet uses.':'These are the standard settings the worksheet uses.');
-  $('customNote').classList.toggle('gone',!custom);
+  K.reserve($('customNote'),custom);
 }
-function showFeedback(text,canUndo){
-  setText($('feedbackText'),text||HINT);
-  $('feedback').classList.toggle('on',!!text);
-  $('undoBtn').classList.toggle('gone',!canUndo);
-}
+const showFeedback=K.slot($('feedback'),$('feedbackText'),$('undoBtn'),HINT);
 function setRunning(v){
   running=v;
   if(v){counted=false;undoStack=[];saved=null;showFeedback(null);updateSaved();}
@@ -653,7 +776,7 @@ function setRunning(v){
 }
 function setSpeed(v){
   speed=v;
-  document.querySelectorAll('#speed button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.s===v)));
+  K.press('#speed button',x=>+x.dataset.s===v);
   $('s4').hidden=$('adv').hidden&&v!==4;
 }
 
@@ -710,7 +833,7 @@ function syncControls(){
   for(const key in showIds) $(showIds[key]).checked=cfg[key];
   $('addR').textContent='+'+cfg.change+' to reactant side';$('addP').textContent='+'+cfg.change+' to product side';
   $('remR').textContent='−'+cfg.change+' from reactant side';$('remP').textContent='−'+cfg.change+' from product side';
-  document.querySelectorAll('[data-preset]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.preset===teamKey())));
+  K.press('[data-preset]',x=>x.dataset.preset===teamKey());
   applyShow();updateSaved();updateStandard();
 }
 function toStandard(){
@@ -720,23 +843,13 @@ function toStandard(){
   else{Object.assign(cfg,next);syncControls();}
 }
 /* Opening or closing the panel only shows or hides it. Settings stay as they are. */
-function setAdvanced(on){
-  $('adv').hidden=!on;$('advBtn').setAttribute('aria-expanded',String(on));
+const setAdvanced=K.disclosure($('advBtn'),$('adv'),on=>{
   $('s4').hidden=!on&&speed!==4;
   try{history.replaceState(null,'',on?'#advanced':location.pathname+location.search);}catch(e){}
-}
-/* each number setting has a slider and a typing box. Teams apply as the slider moves; the starting count restarts
-   the match, so it applies when the slider is let go. A typed value applies on Enter or on leaving the box and is
-   kept inside the allowed range. */
-function numSetting(get,ids,apply,live){
-  const sl=$(ids[0]), box=$(ids[1]);
-  const clamp=v=>Math.min(+box.max,Math.max(+box.min,Math.round(v)));
-  const commit=v=>{v=clamp(v);box.value=sl.value=v;if(get()!==v) apply(v);};
-  sl.addEventListener('input',()=>{box.value=sl.value;if(live) commit(+sl.value);});
-  sl.addEventListener('change',()=>commit(+sl.value));
-  box.addEventListener('change',()=>{const v=parseFloat(box.value);if(Number.isFinite(v)) commit(v);else box.value=get();});
-  box.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();box.blur();}});
-}
+});
+/* each number setting has a slider and a typing box (SimKit.numSetting). Teams apply as the slider moves; the
+   starting count restarts the match, so it applies when the slider is let go. */
+const numSetting=K.numSetting;
 numSetting(()=>cfg.nR,['aR','aRn'],v=>{cfg.nR=v;syncPlayers();syncControls();},true);
 numSetting(()=>cfg.nP,['aP','aPn'],v=>{cfg.nP=v;syncPlayers();syncControls();},true);
 numSetting(()=>cfg.total,['aTot','aTotn'],v=>restart(()=>{cfg.total=v;}),false);
@@ -752,7 +865,6 @@ $('restoreBtn').addEventListener('click',()=>{restore();$('play').focus();});
 $('stdBtn').addEventListener('click',()=>{toStandard();$('advBtn').focus();});
 $('customStd').addEventListener('click',()=>{toStandard();$('advBtn').focus();});
 $('undoBtn').addEventListener('click',undoChange);
-$('advBtn').addEventListener('click',()=>setAdvanced($('adv').hidden));
 $('addR').addEventListener('click',()=>disturb('add','R'));
 $('addP').addEventListener('click',()=>disturb('add','P'));
 $('remR').addEventListener('click',()=>disturb('remove','R'));
@@ -764,11 +876,8 @@ document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click'
 }));
 window.addEventListener('hashchange',()=>setAdvanced(location.hash==='#advanced'));
 
-function onChange(mq,fn){if(mq.addEventListener) mq.addEventListener('change',fn);else if(mq.addListener) mq.addListener(fn);}
-const repaint=()=>{pal=null;touch();};
-onChange(window.matchMedia('(prefers-color-scheme: dark)'),repaint);
-onChange(phone,touch);
-new MutationObserver(repaint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+K.onThemeChange(touch);
+K.onMedia(phone,touch);
 if('ResizeObserver' in window){const ro=new ResizeObserver(touch);ro.observe(field);ro.observe(chart);}
 window.addEventListener('resize',touch);
 
