@@ -327,7 +327,7 @@ button.primary{min-width:120px}
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
   <header>
     <div>
       <h1>Call the Shift</h1>
@@ -374,7 +374,7 @@ button.primary{min-width:120px}
   </section>
 
   <!-- game -->
-  <main id="game" hidden>
+  <div id="game" hidden>
     <div style="display:flex;flex-direction:column;gap:14px">
       <section class="panel scene" id="scene" aria-live="polite">
         <div class="tag"><span class="lbl" id="sceneTag"></span><div class="tray" id="tray"></div></div>
@@ -413,7 +413,7 @@ button.primary{min-width:120px}
         </div>
       </section>
     </div>
-  </main>
+  </div>
 
   <!-- report -->
   <section class="panel" id="report" hidden>
@@ -430,7 +430,7 @@ button.primary{min-width:120px}
     </div>
   </section>
   <p class="sr" aria-live="polite" id="announce"></p>
-</div>
+</main>
 <script id="simkit-js">
 /* simkit.js d4110c8621: copied in by simkit/build.py. Edit chem1050/worksheets/simkit/simkit.js, not this copy. */
 /* simkit.js: shared helpers for the CHEM 1050 browser simulations. Defines window.SimKit.

@@ -218,7 +218,7 @@ tr.change td:first-child{font-size:14px}
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
   <header>
     <div>
       <h1>Equilibrium Snowball Fight</h1>
@@ -283,7 +283,7 @@ tr.change td:first-child{font-size:14px}
   </section>
 
   <div class="cols" id="cols">
-    <main class="fight">
+    <div class="fight">
       <section class="stage" aria-label="Scoreboard and field">
         <div class="score r">
           <span class="side">Reactant side</span>
@@ -326,7 +326,7 @@ tr.change td:first-child{font-size:14px}
           <p class="slot" id="feedback" tabindex="-1"><span id="feedbackText">These work while the fight is paused. Each change is added to the round log.</span><button class="quiet gone" id="undoBtn">Undo</button></p>
         </div>
       </fieldset>
-    </main>
+    </div>
 
     <aside class="record" id="record">
       <section id="logSec">
@@ -354,7 +354,7 @@ tr.change td:first-child{font-size:14px}
   </div>
 
   <div class="sr" id="live" role="status" aria-live="polite"></div>
-</div>
+</main>
 
 <script id="simkit-js">
 /* simkit.js d4110c8621: copied in by simkit/build.py. Edit chem1050/worksheets/simkit/simkit.js, not this copy. */
