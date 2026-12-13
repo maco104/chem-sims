@@ -12,9 +12,8 @@ Each simulation or game is one self-contained HTML file.
 
 ## Where the source lives
 
-The working copy of every simulation and game is in the private `maco104/courses` repo, next to its worksheet
-(for example `chem1050/worksheets/ch09-equilibrium-sim.html`). This repo only holds published copies:
-change the file in `courses` first, then copy it here unchanged, keeping the same file name so the link
-students already have keeps working.
+The working copy of every simulation and game is in the private `maco104/chem-interactives` repo (moved there from
+`maco104/courses` on 2026-12-12). This repo only holds published copies: change the file there first, then copy it
+here unchanged, keeping the same file name so the link students already have keeps working.
 
-Nothing else from `courses` belongs here: everything in this repo is public.
+Nothing else belongs here: everything in this repo is public.
